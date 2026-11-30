@@ -12,12 +12,13 @@ from __future__ import annotations
 
 import copy
 import pickle
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Mapping
+from typing import TypedDict
 from unittest.mock import ANY
 
 import pytest
 
-from drill_a_core import TaskSpec, freeze_value
+from drill_a_core import TaskSpec, clone_with_overrides, freeze_value
 
 
 def test_freeze_value_turns_nested_lists_into_tuples() -> None:
@@ -235,3 +236,94 @@ def test_task_spec_equality_defers_to_other_types() -> None:
     assert spec != ("t-1", "acme", "index", {}, ())
     # Returning NotImplemented (not False) lets the other operand decide, e.g. mock.ANY.
     assert spec == ANY
+
+
+class _Overrides(TypedDict, total=False):
+    task_id: str
+    tenant: str
+    tool_name: str
+    payload: Mapping[str, object]
+    tags: Iterable[str]
+
+
+def _clone_base() -> TaskSpec:
+    return TaskSpec("t-1", "acme", "index", {"items": [1, 2]}, ["p1"])
+
+
+def test_clone_without_overrides_is_an_equal_but_separate_spec() -> None:
+    base = _clone_base()
+    cloned = clone_with_overrides(base)
+
+    assert cloned is not base
+    assert _snapshot(cloned) == _snapshot(base)
+
+
+_CLONE_FIELD_CASES: list[tuple[_Overrides, tuple[object, ...]]] = [
+    ({"task_id": "t-2"}, ("t-2", "acme", "index", {"items": [1, 2]}, ("p1",))),
+    ({"tenant": "globex"}, ("t-1", "globex", "index", {"items": [1, 2]}, ("p1",))),
+    ({"tool_name": "search"}, ("t-1", "acme", "search", {"items": [1, 2]}, ("p1",))),
+    ({"payload": {"q": "x"}}, ("t-1", "acme", "index", {"q": "x"}, ("p1",))),
+    ({"tags": ["p2", "p1", "p2"]}, ("t-1", "acme", "index", {"items": [1, 2]}, ("p1", "p2"))),
+    ({"payload": {}}, ("t-1", "acme", "index", {}, ("p1",))),
+    ({"tags": []}, ("t-1", "acme", "index", {"items": [1, 2]}, ())),
+]
+
+
+@pytest.mark.parametrize(
+    ("overrides", "expected"),
+    _CLONE_FIELD_CASES,
+    ids=[
+        "task_id",
+        "tenant",
+        "tool_name",
+        "payload",
+        "tags-normalized",
+        "empty-payload",
+        "empty-tags",
+    ],
+)
+def test_clone_replaces_only_the_overridden_fields(
+    overrides: _Overrides, expected: tuple[object, ...]
+) -> None:
+    base = _clone_base()
+    before = _snapshot(base)
+
+    assert _snapshot(clone_with_overrides(base, **overrides)) == expected
+    assert _snapshot(base) == before
+
+
+def test_clone_isolates_override_payload_from_later_caller_mutation() -> None:
+    base = _clone_base()
+    items: list[int] = [10]
+    meta: dict[str, str] = {"k": "v"}
+    new_payload: dict[str, object] = {"items": items, "meta": meta}
+
+    cloned = clone_with_overrides(base, payload=new_payload)
+    items.append(999)
+    meta["k"] = "changed"
+    new_payload["extra"] = True
+
+    assert cloned.to_payload_dict() == {"items": [10], "meta": {"k": "v"}}
+    assert base.to_payload_dict() == {"items": [1, 2]}
+
+
+@pytest.mark.parametrize(
+    ("overrides", "error"),
+    [
+        ({"task_id": "   "}, ValueError),
+        ({"tenant": 42}, TypeError),
+        ({"payload": {1: "int-key"}}, TypeError),
+        ({"payload": ["not", "a", "mapping"]}, TypeError),
+        ({"tags": "p2"}, TypeError),
+    ],
+    ids=["blank-task_id", "int-tenant", "int-payload-key", "list-payload", "bare-str-tags"],
+)
+def test_clone_validates_overrides_like_the_constructor(
+    overrides: dict[str, object], error: type[Exception]
+) -> None:
+    base = _clone_base()
+    before = _snapshot(base)
+
+    with pytest.raises(error):
+        clone_with_overrides(base, **overrides)  # type: ignore[arg-type]
+    assert _snapshot(base) == before

@@ -204,4 +204,12 @@ def clone_with_overrides(
     tags: Iterable[str] | None = None,
 ) -> TaskSpec:
     """Create an isolated copy of `spec` with any non-None fields replaced."""
-    raise NotImplementedError("Implement clone_with_overrides in drill_a_core.py")
+    # `is None`, not truthiness: an explicit {} payload or () tags is a real override.
+    # Building through TaskSpec(...) re-runs validation, deep-copying and tag normalization.
+    return TaskSpec(
+        spec.task_id if task_id is None else task_id,
+        spec.tenant if tenant is None else tenant,
+        spec.tool_name if tool_name is None else tool_name,
+        spec.to_payload_dict() if payload is None else payload,
+        spec.tags if tags is None else tags,
+    )
