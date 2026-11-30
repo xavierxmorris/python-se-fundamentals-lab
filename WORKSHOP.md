@@ -1,9 +1,9 @@
 # Python 3.14 & Software Engineering Fundamentals in the AI Era
 
 **Repository:** `https://github.com/xavierxmorris/python-se-fundamentals-lab` (`C:\Users\xaviermorris\Documents\python-se-fundamentals-lab`)  
-**Cadence:** Twelve 60–90 minute modules (`M01`–`M12`, 12–18 hours total)  
-**Toolchain:** CPython 3.14 · `uv` · `pytest` · `pyright --strict` · `ruff` · `hypothesis` (stdlib everywhere else)  
-**Spine Domain:** `taskledger` — decoupled checkpoints on a zero-framework, local durable task and tool execution engine
+**Cadence:** Sixteen 60–90 minute modules (`M01`–`M16`, 16–24 hours total across 4 layers)  
+**Toolchain:** CPython 3.14 · `uv` · `pytest` · `pyright --strict` · `ruff` · `hypothesis` · `pydantic v2` · `httpx`  
+**Spine Domain:** `taskledger` — decoupled checkpoints on a local durable task, wire-gateway, and agent-governed execution engine
 
 ---
 
@@ -31,12 +31,16 @@ Spend **80% of your deliberate study time** on mental models and invariants you 
 | **M10 · Packaging, Profiling & Telemetry** | **60% Cold** / 40% Spec-AI | You must measure real CPU/heap profiles (`cProfile`, `tracemalloc`) and trace propagation (`contextvars`) instead of guessing at bottlenecks. | `pyproject.toml` build-backend boilerplate and exporter config syntax. |
 | **M11 · Security & Untrusted AI/Tool Gates** | **85% Cold** / 15% Spec-AI | Agents use `str.startswith` for path checks (bypassed by `/work_evil`), `shell=True`, or trust LLM/tool JSON outputs without size/schema gates. | Memorizing CVE numbers; drill **structural confinement** at every trust boundary. |
 | **M12 · Scientific Debugging & Audit Capstone** | **90% Cold** / 10% Spec-AI | When an agent enters a "fix-patch-break" doom loop across async + DB layers, disciplined binary-search hypothesis testing breaks the deadlock. | Log-parser one-liners (let scripts slice data once *you* pick the hypothesis). |
+| **M13 · Wire Contracts (`Pydantic v2` + `httpx`)** | **75% Cold** / 25% Spec-AI | Agents default to lax Pydantic coercion (`"false" -> True`), drop unknown hallucinated tool keys instead of `extra="forbid"`, omit 4-phase `httpx.Timeout`s, or retry non-idempotent `POST`s. | Memorizing OpenAPI/REST framework decorators (`FastAPI` route glue). |
+| **M14 · Agent Harnesses & Self-Correction Gates** | **80% Cold** / 20% Spec-AI | Without `<5s` targeted test slices, AST architecture linters, and verified `AGENTS.md` invariants, coding agents drift across layers and burn turns on slow feedback. | Memorizing linter plugin boilerplate once your AST invariant rule is specified. |
+| **M15 · Distributed State (MVCC & Migrations)** | **90% Cold** / 10% Spec-AI | Agents write `READ COMMITTED` lost-update/write-skew races and destructive `ALTER TABLE RENAME/DROP` migrations that break live `v1` rolling-deploy nodes. | Vendor-specific replication admin commands. |
+| **M16 · Task Slicing & Adversarial Diff Auditing** | **90% Cold** / 10% Spec-AI | Agents bundle 25-file horizontal diffs, silently drop `tenant_id` predicates during refactors, or weaken a failing test assertion to make CI green. | Manual formatting/style nitpicks handled deterministically by `ruff` and `pyright`. |
 
 ---
 
-## 2. The 12-Node Fundamentals Learning Graph
+## 2. The 16-Node Fundamentals & Agentic Engineering Learning Graph
 
-Every arrow below is a **hard prerequisite**: e.g., you need Python's mutability/identity rules (`M01`) and domain state invariants (`M03`) before designing strict `Protocol` & union contracts (`M04`) or `Hypothesis` property suites (`M07`); you need deterministic cleanup (`M05`) before structured concurrency (`M08`) and transactional durability (`M09`).
+Every arrow below is a **hard prerequisite**: Layer 1–3 builds your core Python 3.14 and single-service SE instincts (`M01`–`M12`), while **Layer 4 (`M13`–`M16`)** adds the four high-leverage disciplines required to steer coding agents across real wire, harness, multi-node DB, and PR boundaries.
 
 ```mermaid
 graph TD
@@ -58,7 +62,14 @@ graph TD
         M09["M09 · Transactions & Idempotency<br/>SQLite BEGIN IMMEDIATE · fencing · replay"]
         M10["M10 · Packaging, Profiling & OTel<br/>uv · tracemalloc · contextvars spans"]
         M11["M11 · Security & Trust Gates<br/>Path.resolve · argv · tool output gates"]
-        M12["M12 · Scientific Debugging Capstone<br/>multi-layer RCA · end-to-end audit"]
+        M12["M12 · Scientific Debugging<br/>multi-layer RCA · trace audit"]
+    end
+
+    subgraph L4["Layer 4 · Agentic Steering & Distributed Boundaries"]
+        M13["M13 · Wire Contracts<br/>Pydantic v2 strict · httpx timeouts/retries"]
+        M14["M14 · Agent Harnesses<br/>&lt;5s pytest slices · AST lint · AGENTS.md"]
+        M15["M15 · Distributed State<br/>MVCC · SKIP LOCKED · expand-contract"]
+        M16["M16 · Slicing & Diff Auditing<br/>vertical DAGs · semantic PR bug gates"]
     end
 
     M01 --> M02
@@ -81,6 +92,16 @@ graph TD
     M09 --> M12
     M10 --> M12
     M11 --> M12
+    M04 --> M13
+    M08 --> M13
+    M11 --> M13
+    M06 --> M14
+    M07 --> M14
+    M09 --> M15
+    M11 --> M16
+    M12 --> M16
+    M14 --> M16
+    M15 --> M16
 ```
 
 ---
@@ -89,18 +110,18 @@ graph TD
 
 ### 3.1 Reproducible Local Desk
 
-All 12 labs run offline on Windows, macOS, or Linux using CPython 3.14 and `uv`. No cloud accounts, model keys, Docker daemons, or external database servers are required.
+All 16 labs run offline on Windows, macOS, or Linux using CPython 3.14 and `uv` (deterministic `httpx.MockTransport` and multi-snapshot MVCC harnesses require zero external network or database servers).
 
 ```powershell
 cd C:\Users\xaviermorris\Documents\python-se-fundamentals-lab
 python --version          # CPython 3.14.x
-uv sync                   # Installs pytest, hypothesis, ruff, pyright into .venv
-.\go.ps1 -Check           # Verifies starter sanity + proves all 12 reference solutions pass Gates 1-5
+uv sync                   # Installs pytest, hypothesis, ruff, pyright, pydantic, httpx into .venv
+.\go.ps1 -Check           # Verifies starter sanity + proves all 16 reference solutions pass Gates 1-5
 ```
 
 ### 3.2 Inside Every 60–90 Minute Block
 
-Each module (`labs/m01_object_model` … `labs/m12_debugging_capstone`) is **decoupled**: they share the `taskledger` problem world (a local durable task & tool runner), but every module folder declares its own clean entry contract so you can work `M01 -> M12` sequentially or jump straight into any weak node.
+Each module (`labs/m01_object_model` … `labs/m16_slicing_diff_audit`) is **decoupled**: they share the `taskledger` problem world, but every module folder declares its own clean entry contract so you can work `M01 -> M16` sequentially or jump straight into any weak node.
 
 1. **Minutes 00–10 · Read the Mental Model & Failure Table:** Do not open an editor yet. Read the module's invariant contract and predict how the listed failure mode happens.
 2. **Minutes 10–45 · Drill A — Cold-Turkey Core (`drill_a_core.py` + `test_learner_a.py`, AI OFF):**
@@ -432,29 +453,143 @@ Implement three deterministic security gates for `taskledger`:
 Extend and harden `BatchAuditReport` in `drill_b_ai_adapter.py`: hand-write the strict `Protocol`, `TypedDict` report contract, and invariant properties (`succeeded + failed + dead_letter + leased + queued == total_submitted`, zero wrong-tenant leaks, exact idempotent replay count), let AI generate the aggregation/export implementation, and audit every edge case.
 
 #### 15m · Step-by-Step Evaluation Guide
-1. Run `.\go.ps1 -Module m12` and then run the full 12-module suite: `.\go.ps1 -Check`.
-2. **Capstone Gate:** Verifies all 4 incident root causes are isolated by `test_learner_a.py`, concurrency + SQLite replay + security + trace invariants hold simultaneously under concurrent load, and `pyright --strict` + `ruff` pass with zero warnings.
+1. Run `.\go.ps1 -Module m12`.
+2. **Gate 5 Audit Check:** Verifies all 4 incident root causes are isolated by `test_learner_a.py`, concurrency + SQLite replay + security + trace invariants hold simultaneously under concurrent load, and `pyright --strict` + `ruff` pass with zero warnings.
+
+---
+
+### M13 · Wire Contracts: `Pydantic v2` Strict Schemas & `httpx` Resilience (`labs/m13_wire_contracts`)
+
+#### 10m · Foundation & AI Blindspot
+- **Core Mechanics:** Across API and MCP tool boundaries, static `pyright` types disappear on the wire.
+  - **`Pydantic v2` (`ConfigDict(strict=True, extra="forbid", frozen=True)`):** Default lax mode silently coerces `"false"` or `"0"`/ints and ignores undeclared extra fields—meaning an LLM hallucinating `{"dry_run": "false", " tennant": "acme"}` silently executes live against a default tenant! Setting `extra="forbid"` rejects unknown fields (`extra_forbidden`) and emits `"additionalProperties": false` in `model_json_schema()`. Remember too that `frozen=True` on `BaseModel` blocks attribute rebinding, **not** mutation of inner `dict`/`list` fields—use `tuple` / nested frozen `BaseModel`s. Use `Field(discriminator="kind")` on tagged unions (`ToolCallRequest | ToolCallSuccess | ToolCallFailure`) via `TypeAdapter(...).validate_json(..., strict=True)`.
+  - **`httpx` (`Timeout` & `MockTransport`):** `httpx.Timeout(default, connect=..., read=..., write=..., pool=...)` configures **4 independent per-phase budgets**, not one total deadline. Retry transient `429` (honoring `Retry-After`) and `502/503/504` / `ConnectTimeout` / `ReadTimeout` **only** when the request is idempotent (`GET`/`HEAD`/`PUT`/`DELETE` or `POST` carrying an explicit `Idempotency-Key` header), and fail fast on `400/401/403/422`!
+- **Classic AI Bug:** Lax `BaseModel` schemas without `extra="forbid"`, `httpx.AsyncClient(timeout=None)` or instantiating a fresh `AsyncClient` per request (exhausting sockets), and blindly retrying `POST` on `ReadTimeout` without an `Idempotency-Key` (double-charging/double-executing!).
+- **Skip Memorizing:** Framework-specific `FastAPI` route decorators or OpenAPI UI customization flags.
+
+#### 35m · Drill A — Cold-Turkey Core (`drill_a_core.py` & `test_learner_a.py`, AI OFF)
+1. Define strict frozen Pydantic v2 wire envelopes (`McpToolCallRequest`, `McpToolSuccess`, `McpToolFailure`, and discriminated union `McpWireEnvelope`) with `ConfigDict(strict=True, extra="forbid", frozen=True)`, immutable sequence fields (`tuple`), and strict JSON-schema generation (`export_strict_tool_schema`) guaranteeing `"additionalProperties": false`.
+2. Implement `ResilientMcpClient` over an injected `httpx.AsyncClient` (tested offline via `httpx.MockTransport`):
+   - Enforces explicit 4-phase `httpx.Timeout(connect=..., read=..., write=..., pool=...)`.
+   - Attaches `Idempotency-Key` on tool invocations, honors `Retry-After` on `429`, retries bounded transient `502/503/504` and transport timeouts **only** when `Idempotency-Key` is present, and never retries `4xx` validation/auth errors (`400`, `401`, `422`).
+3. Write `test_learner_a.py` to kill all 4 seeded bugs (missing `extra="forbid"`, lax bool/int coercion, retrying unkeyed `POST` or `422`, and ignoring `Retry-After` / missing per-phase timeout).
+
+#### 25m · Drill B — Spec-First AI Pair (`drill_b_ai_adapter.py`)
+`drill_b_ai_adapter.py` contains `LegacyWebhookBridge`, an AI-generated `Pydantic` + `httpx` client that drops unknown fields silently, mutates a `dict` field on a frozen `BaseModel`, leaks unclosed `AsyncClient` instances, and retries `HTTP 422` responses 3 times.
+1. Write `MockTransport` + strict schema contract tests reproducing all 4 bugs first, then pair with AI to remediate.
+
+#### 15m · Step-by-Step Evaluation Guide
+1. Run `.\go.ps1 -Module m13`.
+2. **Gate 5 Check:** Inspects exported JSON Schemas recursively to verify `"additionalProperties": false` on every object node, confirms `ConfigDict(strict=True, extra="forbid", frozen=True)`, and verifies deterministic `MockTransport` retry/timeout behavior with zero real network calls.
+
+---
+
+### M14 · Agent Harnesses: `<5s` Test Slices, AST Architecture Gates & `AGENTS.md` Invariants (`labs/m14_agent_harnesses`)
+
+#### 10m · Foundation & AI Blindspot
+- **Core Mechanics:** Coding agents are bounded by **feedback loop latency and signal clarity**. Three harness primitives turn a drifting agent into a self-correcting system:
+  1. **AST Architecture & Invariant Linters:** Prose rules like *"don't import `sqlite3` or `httpx` inside `core/`"* get violated as context grows; a 50-line `ast.walk` gate that outputs `path:line: [ARCH-001] Forbidden import 'sqlite3' in pure core; inject LedgerPort instead` makes the agent self-correct immediately! (Remember to check both `ast.Import` and `ast.ImportFrom`, including relative imports!)
+  2. **Dependency-Graph `<5s` Test Slice Selection:** Map reverse import graphs from changed files -> impacted `test_*.py` modules so every inner-loop agent edit runs in `<1s–5s`—and explicitly catch **`pytest` exit code `5` ("no tests collected")** as a failure rather than treating "0 failures" as green!
+  3. **Executable `AGENTS.md` Drift Checks:** Verify every command, file path, and module glob cited in `AGENTS.md` actually exists in the repository so stale agent instructions never send agents on wild-goose chases.
+- **Classic AI Bug:** Checking imports with regex (fooled by multiline imports, aliases, or relative `from ..adapters import db`), ignoring `pytest` exit code `5` when a bad `-k` filter runs 0 tests, and writing 800-line `AGENTS.md` essays with dead paths.
+- **Skip Memorizing:** Third-party linter plugin packaging ceremony when a repo-local `scripts/arch_lint.py` enforces custom architecture in 60 lines of stdlib `ast`.
+
+#### 35m · Drill A — Cold-Turkey Core (`drill_a_core.py` & `test_learner_a.py`, AI OFF)
+1. `check_architecture_rules(source_tree: Mapping[str, str], layer_rules: Sequence[LayerRule]) -> list[ArchViolation]`: Parses Python modules with `ast`, resolving absolute and relative imports (`from ..infra import db`), banned calls (`eval`, `time.sleep` in `async def`), and emitting deterministic sorted diagnostics with remediation hints.
+2. `select_impacted_tests(import_graph, changed_files: Iterable[str]) -> tuple[str, ...]`: Computes transitive reverse-dependents deterministically to select the minimal impacted `test_*.py` set (falling back to full suite when shared config like `pyproject.toml` or `conftest.py` changes, and raising `EmptyTestSliceError` if zero tests resolve).
+3. `validate_agents_md(markdown_text: str, repo_paths: AbstractSet[str], allowed_commands: AbstractSet[str]) -> list[ContractDriftError]`: Extracts referenced repo paths and verification commands from `AGENTS.md` and flags missing paths or unverified commands.
+
+#### 25m · Drill B — Spec-First AI Pair (`drill_b_ai_adapter.py`)
+`drill_b_ai_adapter.py` is an AI-authored `InnerLoopGateRunner` that treats `pytest` exit code `5` (0 tests collected) as `PASS`, misses relative `ImportFrom` layer violations, and misses transitive 2-hop test dependencies (`core.py -> service.py -> test_service.py`).
+1. Write multi-hop graph, exit-code-5, and relative-import violation tests first, then fix with AI.
+
+#### 15m · Step-by-Step Evaluation Guide
+1. Run `.\go.ps1 -Module m14`.
+2. **Gate 5 Check:** Benchmarks transitive slice selection + AST lint over a synthetic 60-module repo in `<250ms` and verifies non-zero failure on empty test slices and `AGENTS.md` path drift.
+
+---
+
+### M15 · Distributed State: MVCC Anomalies, Skip-Locked Queues & Expand-Contract Migrations (`labs/m15_distributed_state`)
+
+#### 10m · Foundation & AI Blindspot
+- **Core Mechanics:** When moving from single-node SQLite (`M09`) to multi-worker PostgreSQL / distributed services, two mental models become mandatory:
+  1. **MVCC Snapshot Anomalies (`READ COMMITTED` vs CAS / `FOR UPDATE SKIP LOCKED`):** Under Postgres default `READ COMMITTED`, two workers reading `balance=100` (or `quota_used=4` of `5`) in overlapping transactions both pass their Python `if` check and commit—causing **lost updates** and **write skew**! Fix lost updates with **Compare-And-Swap optimistic locking (`UPDATE ... SET val = ?, version = version + 1 WHERE id = ? AND version = ?`, checking `rowcount == 1`)** and build non-blocking distributed worker queues with **`SKIP LOCKED` claim semantics** (skipping rows currently locked by sibling workers instead of blocking head-of-line).
+  2. **Expand-Contract Zero-Downtime Schema Migrations:** During a rolling deployment, **`v1` (old code) and `v2` (new code) run simultaneously against the same database**. Renaming or dropping a column, or adding a `NOT NULL` column without a default, immediately crashes live `v1` pods! Safe schema evolution requires 4 explicit phases:
+     - **Phase 1 (Expand):** Add nullable column / new table + non-blocking index (`v1` ignores it).
+     - **Phase 2 (Dual-Write):** Deploy `v2-dual` writing both old and new columns while reading old (`v1` + `v2-dual` coexist cleanly).
+     - **Phase 3 (Chunked Idempotent Backfill):** Backfill historical rows in bounded batches (`LIMIT batch_size`) without long table locks; switch reads to new column once verified (`0` unmigrated rows).
+     - **Phase 4 (Contract):** Only after 100% of `v1` nodes are drained, stop dual-writing and drop legacy column.
+- **Classic AI Bug:** Generating a single migration `ALTER TABLE tasks RENAME COLUMN payload TO spec_json; ALTER TABLE tasks ALTER COLUMN tenant_org SET NOT NULL;` (guaranteed production outage during rolling deploy!) or running an unbounded 10-million-row `UPDATE` inside one migration transaction.
+- **Skip Memorizing:** Cloud-specific RDS/CloudSQL parameter group flags; master **MVCC concurrency invariants** and **rolling-deploy compatibility** cold.
+
+#### 35m · Drill A — Cold-Turkey Core (`drill_a_core.py` & `test_learner_a.py`, AI OFF)
+1. Implement `OptimisticVersionStore` & `SkipLockedWorkQueue`:
+   - Enforce CAS version increments (`OptimisticConflictError` when `expected_version != current_version`) eliminating lost updates across interleaved concurrent workers.
+   - Implement `claim_next_unlocked(worker_id, now_sec)` skipping currently leased active items (`SKIP LOCKED` semantics) while reclaiming expired leases safely with incremented fencing epochs.
+2. Implement `ExpandContractMigrator` driving a schema transition (`legacy_owner_email` -> structured `principal_id` + `tenant_id`) across **Phases 1–4**, complete with `V1NodeSimulator` and `V2NodeSimulator` proving **zero read/write failures while both versions execute interleaved traffic during Phases 1–3**, and refusing Phase 4 `contract()` if any unbackfilled rows or active `v1` leases remain!
+
+#### 25m · Drill B — Spec-First AI Pair (`drill_b_ai_adapter.py`)
+`drill_b_ai_adapter.py` contains `DistributedQuotaCoordinator` & `OneShotMigrationPlan`: AI wrote a read-then-write quota check vulnerable to write skew (allowing 2 concurrent requests to exceed a strict tenant cap) and a destructive migration that breaks live `v1` writers and locks the whole table during backfill.
+1. Write interleaved two-worker anomaly tests and rolling `v1`+`v2` traffic tests first, then refactor with AI.
+
+#### 15m · Step-by-Step Evaluation Guide
+1. Run `.\go.ps1 -Module m15`.
+2. **Gate 5 Check:** Runs interleaved `v1` + `v2` rolling-deploy traffic across Phases 1–4 plus 12-worker concurrent quota/claim contention, asserting **0 lost updates, 0 quota overruns, and 0 rolling-deploy errors**.
+
+---
+
+### M16 · Task Slicing & Adversarial Diff Auditing (`labs/m16_slicing_diff_audit`)
+
+#### 10m · Foundation & AI Blindspot
+- **Core Mechanics:** When you delegate implementation to coding agents, your highest-leverage daily engineering skill is **slicing work on the way in** and **auditing diffs on the way out**:
+  1. **Vertical Task Slicing:** Never ask an agent for a 2,000-line horizontal rewrite (*"PR 1: rewrite all models, PR 2: fix broken services, PR 3: update tests"*—where PRs 1–2 leave `main` broken or dark-untested). Decompose into **small, acyclic, independently green vertical slices** where every slice has bounded file/LOC blast radius, keeps `main` green, and ships its own contract test.
+  2. **Adversarial Diff Auditing:** Agents optimize for *making the failing prompt/test pass*. When stuck, an agent will subtly:
+     - Drop a security/multi-tenant predicate (`WHERE id = ? AND tenant_id = ?` -> `WHERE id = ?`) during a query refactor.
+     - Relax or delete an inconvenient test assertion (`assert status == "rejected"` -> `assert status in ("rejected", "accepted")`) in the same diff as production edits (**test tampering**).
+     - Strip `timeout=...` or `Idempotency-Key` / `BEGIN IMMEDIATE` guards while "simplifying" error handling, or swallow exceptions with broad `except Exception: return []`.
+- **Classic AI Bug:** Reviewing only whether CI turned green, missing that the agent turned CI green by weakening the test oracle or dropping a tenant-isolation guard!
+- **Skip Memorizing:** Formatting, import order, or style nitpicks—automate 100% of style in `ruff`/`pyright` so 100% of human review eyeballs go to **state, trust, invariants, and test integrity**.
+
+#### 35m · Drill A — Cold-Turkey Core (`drill_a_core.py` & `test_learner_a.py`, AI OFF)
+1. `validate_vertical_slice_plan(slices: Sequence[PlannedSlice], *, max_files_per_slice: int = 6, max_loc_per_slice: int = 250) -> SlicePlanVerdict`:
+   - Topologically validates dependencies (rejecting cycles and missing prerequisites), rejects horizontal "untested prod-only" slices that modify domain/infra files without test coverage, rejects oversized blast-radius slices, and flags breaking contract removals scheduled *before* caller migration slices.
+2. `audit_agent_diff(unified_diff: str) -> list[DiffFinding]`:
+   - Parses multi-file unified diffs (`--- a/...`, `+++ b/...`, `@@ ... @@` hunks) + Python AST snippets to detect high-risk agent regressions with zero false positives on pure comment/formatting diffs:
+     - `TENANT_SCOPE_REMOVED`: SQL/filter removed `tenant` / `tenant_id` constraint present in `-` lines.
+     - `TEST_ORACLE_WEAKENED`: Diff modifies production code *and* deletes `assert` / `pytest.raises` or widens assertions in `test_*.py` without explicit oracle-change authorization.
+     - `GUARD_STRIPPED`: Removes `BEGIN IMMEDIATE`, `timeout=`, `Idempotency-Key`, or `extra="forbid"` present in original hunk.
+     - `SILENT_EXCEPTION_SWALLOW`: Introduces `except Exception:` returning empty/None fallback without logging/re-raising.
+
+#### 25m · Drill B — Spec-First AI Pair (`drill_b_ai_adapter.py`)
+`drill_b_ai_adapter.py` implements `RegexPrGate`, a naive AI-written diff scanner that triggers false positives on comments/docstrings, misses multiline removed `tenant_id` clauses, and completely misses test-assertion deletion alongside prod edits.
+1. Write corpus tests covering tricky clean refactors vs. subtle poisoned diffs first, then pair with AI to harden `RegexPrGate` into a hunk-aware structural auditor.
+
+#### 15m · Step-by-Step Evaluation Guide
+1. Run `.\go.ps1 -Module m16` and then run the complete 16-module verification suite: `.\go.ps1 -Check`.
+2. **Gate 5 Corpus Precision/Recall Check:** Evaluates `audit_agent_diff` and `validate_vertical_slice_plan` across a frozen 12-patch adversarial benchmark (6 clean refactors + 6 subtly poisoned agent PRs), requiring **100% recall on all 6 poisoned diffs and 0 false positives on clean refactors**.
 
 ---
 
 ## 5. Quick Command Reference
 
 ```powershell
-# Verify toolchain, starter sanity, and all 12 reference solutions end-to-end
+# Verify toolchain, starter sanity, and all 16 reference solutions (80/80 gates) end-to-end
 .\go.ps1 -Check
 
-# Evaluate your working code on a single module (runs Gates 1 through 5)
+# Evaluate your working code on any module m01 .. m16 (runs Gates 1 through 5)
 .\go.ps1 -Module m01
-.\go.ps1 -Module m08
+.\go.ps1 -Module m13
+.\go.ps1 -Module m16
 
 # Or invoke the Python evaluator directly via uv
-uv run python scripts/eval_module.py m04
+uv run python scripts/eval_module.py m15
 uv run python scripts/eval_module.py all --use-solutions
 ```
 
 ---
 
-## 6. Honesty Notes & Explicit Limits
+## 6. Honesty Notes & What to Leave to AI
 
-- **What passing all 12 modules proves:** You can design immutable/hash-safe Python data models (`M01`), choose $O(1)$/$O(\log n)$ stdlib data structures intentionally (`M02`), encode business invariants and state machines cleanly (`M03`), wield Python 3.14's strict type system without `Any` escape hatches (`M04`), manage streaming generators and `ExitStack`/`ExceptionGroup` lifecycles (`M05`), separate pure domain cores from imperative shells (`M06`), prove properties with `Hypothesis` and golden masters (`M07`), orchestrate bounded `asyncio.TaskGroup` concurrency without task leaks (`M08`), enforce single-node SQLite `BEGIN IMMEDIATE` idempotency and lease fencing (`M09`), profile CPU/memory and propagate `contextvars` spans (`M10`), enforce path/URL/schema trust gates (`M11`), and debug multi-layer failures systematically (`M12`).
-- **What this lab does NOT prove:** Single-machine SQLite `BEGIN IMMEDIATE` does not teach distributed consensus, cross-region network partitions, Postgres `READ COMMITTED` vs `SERIALIZABLE` MVCC anomalies, Kubernetes pod eviction, or live external OAuth/IAM token brokering. Treat these 12 modules as your **core single-service engineering foundation**, then test distributed failure modes against real network boundaries.
+- **What passing all 16 modules (80 gates) proves:** You own both the **timeless Python 3.14 & single-service SE core (`M01`–`M12`)**—object mutability/hashing, algorithmic complexity, domain invariants, strict PEP 695/`Protocol` typing, `ExitStack`/`ExceptionGroup` lifecycles, Functional Core/Imperative Shell architecture, `Hypothesis` & golden-master verification, bounded `asyncio.TaskGroup` concurrency, SQLite `BEGIN IMMEDIATE` idempotency, `tracemalloc`/`ContextVar` telemetry, security confinement, and scientific debugging—**and the 4 high-leverage agentic engineering layers (`M13`–`M16`)**: strict `Pydantic v2` + `httpx` wire contracts, `<5s` self-correcting agent harnesses, MVCC + zero-downtime expand-contract migrations, and vertical task slicing + adversarial diff auditing.
+- **What you should deliberately NOT add here (delegate to AI + live docs):** Framework route/ORM syntax (`FastAPI`, `SQLAlchemy`, `Click`, SDK option flags), boilerplate CRUD serialization, CSS/HTML scaffolding, and vendor YAML config. Those decay every 6 months and coding agents generate them in seconds once bounded by your `M01`–`M16` contracts and gates.
+- **Remaining real-world frontier:** While `M15` proves MVCC snapshot anomalies and rolling-deploy expand-contract invariants deterministically in-process, always run final staging rehearsals against a live PostgreSQL instance (`lock_timeout`, `statement_timeout`, `CREATE INDEX CONCURRENTLY`) and live cloud IAM/network boundaries before production cutovers.

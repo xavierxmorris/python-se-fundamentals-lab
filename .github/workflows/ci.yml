@@ -8,7 +8,7 @@ on:
 
 jobs:
   verify:
-    name: Verify 12-Module Lab (${{ matrix.os }})
+    name: Verify 16-Module Lab (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -27,5 +27,5 @@ jobs:
       - name: Sync dependencies
         run: uv sync
 
-      - name: Verify starter gates and all 12 reference solutions
+      - name: Verify starter gates and all 16 reference solutions (80 gates)
         run: uv run python scripts/verify_all.py

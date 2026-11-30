@@ -896,15 +896,15 @@
     <aside class="sidebar" aria-label="Workshop navigation">
       <div>
         <p class="sidebar-title">Python 3.14 &amp; SE Fundamentals</p>
-        <p class="sidebar-meta">12-module AI-era field workshop on the <code>taskledger</code> spine.</p>
+        <p class="sidebar-meta">16-module AI-era field workshop on the <code>taskledger</code> spine.</p>
       </div>
 
       <div class="progress-box">
         <div class="progress-header">
           <span>Evaluation Gates</span>
-          <span id="overall-progress-label">0 / 60 passed</span>
+          <span id="overall-progress-label">0 / 80 passed</span>
         </div>
-        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" id="overall-progressbar">
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" id="overall-progressbar">
           <div class="progress-fill" id="overall-progress-fill"></div>
         </div>
       </div>
@@ -913,9 +913,9 @@
         <p class="nav-group-title">Sections</p>
         <ul class="nav-list">
           <li><a class="nav-link" href="#roi-matrix">1. 80/20 AI Time-ROI Matrix</a></li>
-          <li><a class="nav-link" href="#learning-graph">2. 12-Node Learning Graph</a></li>
+          <li><a class="nav-link" href="#learning-graph">2. 16-Node Learning Graph</a></li>
           <li><a class="nav-link" href="#desk-setup">3. Desk Setup &amp; 5-Stage Gate</a></li>
-          <li><a class="nav-link" href="#modules">4. Modules M01–M12</a></li>
+          <li><a class="nav-link" href="#modules">4. Modules M01–M16</a></li>
           <li><a class="nav-link" href="#honesty-notes">5. Honesty Notes &amp; Limits</a></li>
         </ul>
       </div>
@@ -934,8 +934,8 @@
         </p>
         <div class="spec-strip">
           <span><strong>Repo:</strong> <code>xavierxmorris/python-se-fundamentals-lab</code></span>
-          <span><strong>Toolchain:</strong> CPython 3.14 &middot; <code>uv</code> &middot; <code>pytest</code> &middot; <code>pyright --strict</code> &middot; <code>ruff</code> &middot; <code>hypothesis</code></span>
-          <span><strong>Block Size:</strong> 60–90 mins &times; 12 modules</span>
+          <span><strong>Toolchain:</strong> CPython 3.14 &middot; <code>uv</code> &middot; <code>pytest</code> &middot; <code>pyright --strict</code> &middot; <code>ruff</code> &middot; <code>hypothesis</code> &middot; <code>pydantic v2</code> &middot; <code>httpx</code></span>
+          <span><strong>Block Size:</strong> 60–90 mins &times; 16 modules (4 layers)</span>
         </div>
       </header>
 
@@ -1027,13 +1027,37 @@
                 <td>Piles symptom patches onto multi-layer async + SQLite bugs instead of isolating root causes.</td>
                 <td>Ad-hoc log slicing scripts once you define the falsifiable hypothesis.</td>
               </tr>
+              <tr>
+                <td><strong>M13 &middot; Wire Contracts (Pydantic + httpx)</strong></td>
+                <td><span class="roi-badge">75% Cold / 25% AI</span></td>
+                <td>Lax string-to-bool coercion, silent extra-field drops, missing 4-phase timeouts, or unkeyed POST retries.</td>
+                <td>Framework route decorators and OpenAPI UI boilerplate.</td>
+              </tr>
+              <tr>
+                <td><strong>M14 &middot; Agent Harnesses &amp; Gates</strong></td>
+                <td><span class="roi-badge">80% Cold / 20% AI</span></td>
+                <td>Treats pytest exit code 5 (0 tests) as green, misses relative AST imports, or lets AGENTS.md paths drift.</td>
+                <td>Third-party linter packaging ceremony when 60 lines of stdlib <code>ast</code> suffices.</td>
+              </tr>
+              <tr>
+                <td><strong>M15 &middot; Distributed State &amp; Migrations</strong></td>
+                <td><span class="roi-badge">90% Cold / 10% AI</span></td>
+                <td>READ COMMITTED lost-update/write-skew races and destructive column renames breaking live v1 pods.</td>
+                <td>Vendor-specific database admin flags.</td>
+              </tr>
+              <tr>
+                <td><strong>M16 &middot; Task Slicing &amp; Diff Auditing</strong></td>
+                <td><span class="roi-badge">90% Cold / 10% AI</span></td>
+                <td>25-file horizontal diffs, dropped <code>tenant_id</code> predicates, or weakened test assertions to force green CI.</td>
+                <td>Manual style/formatting review handled by <code>ruff</code> and <code>pyright</code>.</td>
+              </tr>
             </tbody>
           </table>
         </div>
       </section>
 
       <section id="learning-graph">
-        <h2>2. Interactive 12-Node Dependency Learning Graph</h2>
+        <h2>2. Interactive 16-Node Dependency Learning Graph</h2>
         <p>
           Select any node below to trace its <strong>upstream prerequisites</strong> (what you need solid first) and <strong>downstream unlocks</strong> (what depends on it), or jump straight to its 60–90 minute lab guide.
         </p>
@@ -1052,7 +1076,7 @@
           </div>
 
           <div class="graph-svg-wrap">
-            <svg class="learning-dag" viewBox="0 0 960 450" role="img" aria-label="12-node dependency graph from Layer 1 foundations through Layer 3 production systems">
+            <svg class="learning-dag" viewBox="0 0 960 606" role="img" aria-label="16-node dependency graph from Layer 1 foundations through Layer 4 agentic and distributed engineering">
               <defs>
                 <marker id="arrow-default" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                   <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9cb0c3"></path>
@@ -1072,8 +1096,11 @@
               <rect class="dag-layer-band" x="12" y="152" width="936" height="114"></rect>
               <text class="dag-layer-label" x="26" y="172">Layer 2 &middot; Contracts, Lifecycles &amp; Modular Architecture</text>
 
-              <rect class="dag-layer-band" x="12" y="292" width="936" height="144"></rect>
+              <rect class="dag-layer-band" x="12" y="292" width="936" height="140"></rect>
               <text class="dag-layer-label" x="26" y="312">Layer 3 &middot; Concurrency, Durable State, Observability &amp; Security</text>
+
+              <rect class="dag-layer-band" x="12" y="456" width="936" height="138"></rect>
+              <text class="dag-layer-label" x="26" y="476">Layer 4 &middot; Agentic Steering, Wire Contracts, Distributed State &amp; Diff Auditing</text>
 
               <!-- Edges container -->
               <g id="dag-edges"></g>
@@ -1085,7 +1112,7 @@
           <div class="inspector-bar" id="graph-inspector">
             <div class="inspector-details">
               <strong id="inspector-title">Click any node in the graph to inspect its dependency chain.</strong>
-              <span class="inspector-chains" id="inspector-summary">All 12 modules share the decoupled <code>taskledger</code> domain so you can run M01&rarr;M12 sequentially or target specific weak spots.</span>
+              <span class="inspector-chains" id="inspector-summary">All 16 modules share the decoupled <code>taskledger</code> domain so you can run M01&rarr;M16 sequentially or target specific weak spots.</span>
             </div>
             <a class="btn btn-primary" id="inspector-jump" href="#m01">Jump to M01 Lab</a>
           </div>
@@ -1099,10 +1126,10 @@
         </p>
         <pre><code>cd C:\Users\xaviermorris\Documents\python-se-fundamentals-lab
 uv sync
-.\go.ps1 -Check          # Verifies starter sanity + runs all 12 reference solutions through Gates 1-5
-.\go.ps1 -Module m01     # Evaluates your working code in labs/m01_object_model</code></pre>
+.\go.ps1 -Check          # Verifies starter sanity + runs all 16 reference solutions through Gates 1-5
+.\go.ps1 -Module m13     # Evaluates your working code in labs/m13_wire_contracts</code></pre>
         <p>
-          <strong>Strict Rules of Engagement:</strong> During <strong>Drill A (35 mins)</strong>, disable Copilot inline completions and chat—use only Python docs, <code>pyright</code>, and <code>pytest</code>. During <strong>Drill B (25 mins)</strong>, write the <code>Protocol</code>/type contract and failing regression tests by hand <em>first</em>, then use Copilot to refactor the flawed adapter and audit every line of its diff. Only open <code>solutions/</code> after all 5 gates pass or after 20 minutes of written hypothesis isolation.
+          <strong>Strict Rules of Engagement:</strong> During <strong>Drill A (35 mins)</strong>, disable Copilot inline completions and chat—use only docs, <code>pyright</code>, and <code>pytest</code>. During <strong>Drill B (25 mins)</strong>, write the <code>Protocol</code>/type contract and failing regression tests by hand <em>first</em>, then use Copilot to refactor the flawed adapter and audit every line of its diff. Only open <code>solutions/</code> after all 5 gates pass or after 20 minutes of written hypothesis isolation.
         </p>
       </section>
 
@@ -1111,13 +1138,14 @@ uv sync
 
         <div class="filter-toolbar" role="region" aria-label="Filter workshop modules">
           <div class="filter-group" role="group" aria-label="Filter by layer">
-            <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All 12 Modules</button>
+            <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">All 16 Modules</button>
             <button type="button" class="filter-chip" data-filter="L1" aria-pressed="false">Layer 1: Core</button>
             <button type="button" class="filter-chip" data-filter="L2" aria-pressed="false">Layer 2: Contracts</button>
             <button type="button" class="filter-chip" data-filter="L3" aria-pressed="false">Layer 3: Production</button>
+            <button type="button" class="filter-chip" data-filter="L4" aria-pressed="false">Layer 4: Agentic</button>
             <button type="button" class="filter-chip" data-filter="remaining" aria-pressed="false">Remaining Only</button>
           </div>
-          <input type="search" class="search-input" id="module-search" placeholder="Search concepts (TaskGroup, ExitStack, SQLite...)" aria-label="Search modules">
+          <input type="search" class="search-input" id="module-search" placeholder="Search concepts (Pydantic, MVCC, TaskGroup, diff...)" aria-label="Search modules">
         </div>
 
         <div class="empty-state" id="empty-filter-state">
@@ -1129,13 +1157,13 @@ uv sync
       </section>
 
       <section id="honesty-notes">
-        <h2>5. Honesty Notes &amp; Explicit Scope Boundaries</h2>
+        <h2>5. Honesty Notes &amp; What to Delegate to AI</h2>
         <div class="honesty-note">
           <p>
-            <strong>What passing all 60 gates proves:</strong> You can design alias-free, hash-consistent Python value types (<code>M01</code>), pick $O(1)$/$O(\log n)$ collections with bounded memory (<code>M02</code>), encode state machines that make illegal transitions unrepresentable (<code>M03</code>), write strict PEP 695 generics, <code>Protocol</code>s, and <code>TypeIs</code> guards without <code>Any</code> escape hatches (<code>M04</code>), stream data lazily with <code>ExitStack</code> &amp; <code>ExceptionGroup</code> safety (<code>M05</code>), isolate pure functional cores from imperative shells (<code>M06</code>), prove invariants with <code>Hypothesis</code> and golden masters (<code>M07</code>), coordinate bounded <code>asyncio.TaskGroup</code> workloads without leaked tasks (<code>M08</code>), serialize SQLite state transitions with <code>BEGIN IMMEDIATE</code> and lease fencing tokens (<code>M09</code>), propagate <code>ContextVar</code> spans cleanly across async tasks (<code>M10</code>), confine untrusted paths, URLs, and tool outputs (<code>M11</code>), and run hypothesis-driven root-cause analysis across layers (<code>M12</code>).
+            <strong>What passing all 80 gates proves:</strong> You own both the <strong>Python 3.14 &amp; single-service SE core (<code>M01</code>–<code>M12</code>)</strong>—alias-free data models, $O(1)$/$O(\log n)$ collections, domain state machines, PEP 695/<code>Protocol</code>/<code>TypeIs</code> typing, <code>ExitStack</code>/<code>ExceptionGroup</code> lifecycles, Functional Core/Imperative Shell design, <code>Hypothesis</code> &amp; golden masters, bounded <code>asyncio.TaskGroup</code> concurrency, SQLite <code>BEGIN IMMEDIATE</code> idempotency, <code>ContextVar</code> telemetry, trust confinement, and scientific debugging—and the <strong>4 agentic &amp; distributed engineering layers (<code>M13</code>–<code>M16</code>)</strong>: strict <code>Pydantic v2</code> + <code>httpx</code> wire contracts, <code>&lt;5s</code> self-correcting agent harnesses, MVCC + zero-downtime expand-contract migrations, and vertical slicing + adversarial diff auditing.
           </p>
           <p style="margin-bottom:0;">
-            <strong>What remains outside single-node lab scope:</strong> Local SQLite <code>BEGIN IMMEDIATE</code> serialization does not model multi-node distributed network partitions, Postgres MVCC read-skew/write-skew anomalies, container OOM kills, or live Entra/OAuth token federation. Nail these single-process fundamentals first so distributed failure modes are never confounded with preventable local bugs.
+            <strong>What deliberately stays out (let AI write it):</strong> Framework route/ORM ceremony (<code>FastAPI</code>, <code>SQLAlchemy</code>, SDK option flags), boilerplate CRUD glue, and YAML scaffolding. Rehearse final production DDL against a live staging PostgreSQL instance (<code>lock_timeout</code>, <code>CREATE INDEX CONCURRENTLY</code>) and live IAM boundaries before cutover.
           </p>
         </div>
       </section>
@@ -1450,6 +1478,106 @@ uv sync
           ],
           evalCmd: ".\\go.ps1 -Module m12",
           gate5: "End-to-end concurrent load + fault-injection audit verifying idempotency, zero task leaks, trace integrity, and strict type cleanliness."
+        },
+        {
+          id: "m13",
+          code: "M13",
+          navLabel: "Wire Contracts",
+          graphTitle: "Wire Contracts (Pydantic)",
+          slug: "m13_wire_contracts",
+          layer: "L4",
+          title: "Wire Contracts: Pydantic v2 Strict Schemas & HTTPX",
+          shortSub: "strict=True · Timeout · retries",
+          roi: "75% Cold / 25% Spec-AI",
+          x: 34, y: 494, w: 214, h: 84,
+          prereqs: ["m04", "m08", "m11"],
+          foundation: "Static pyright types vanish on the wire. Pydantic v2 ConfigDict(strict=True, extra='forbid', frozen=True) blocks lax coercion, rejects hallucinated tool keys, and emits additionalProperties: false. HTTPX Timeout configures 4 separate phases (connect, read, write, pool); retry 429/502/503/504/ReadTimeout only when Idempotency-Key is set.",
+          skip: "FastAPI route decorator syntax and OpenAPI UI theme flags.",
+          drillA: [
+            "Define frozen strict Pydantic v2 MCP wire envelopes + discriminated union McpWireEnvelope exporting additionalProperties: false JSON Schema.",
+            "Build ResilientMcpClient over httpx.AsyncClient enforcing 4-phase httpx.Timeout, Retry-After on 429, bounded transient retries gated on Idempotency-Key, and fail-fast on 400/401/422.",
+            "Kill seeded bugs: missing extra='forbid', lax bool/int coercion, retrying unkeyed POST or 422, and ignoring Retry-After."
+          ],
+          drillB: [
+            "Audit and harden LegacyWebhookBridge: fix silent extra-field drops, mutable dict inside frozen BaseModel, leaked AsyncClient handles, and 422 retry loops."
+          ],
+          evalCmd: ".\\go.ps1 -Module m13",
+          gate5: "Recursively audits exported JSON Schema for additionalProperties: false, verifies strict/frozen ConfigDict, and runs offline MockTransport retry/timeout fault matrix."
+        },
+        {
+          id: "m14",
+          code: "M14",
+          navLabel: "Agent Harnesses",
+          graphTitle: "Agent Harnesses & Gates",
+          slug: "m14_agent_harnesses",
+          layer: "L4",
+          title: "Agent Harnesses: <5s Slices, AST Gates & AGENTS.md",
+          shortSub: "impact slices · AST lint · drift",
+          roi: "80% Cold / 20% Spec-AI",
+          x: 264, y: 494, w: 214, h: 84,
+          prereqs: ["m06", "m07"],
+          foundation: "Agents self-correct when repo guardrails return fast (<5s), unambiguous file:line:remediation errors. Build stdlib AST layer/construct linters (handling relative ImportFrom), reverse-dependency pytest slice selectors that reject exit code 5 (0 tests collected), and executable AGENTS.md path/command drift checks.",
+          skip: "External linter plugin boilerplate when a 60-line repo AST script enforces custom rules.",
+          drillA: [
+            "Implement check_architecture_rules() resolving absolute + relative imports and banned async blocking calls with actionable remediation messages.",
+            "Implement select_impacted_tests() over transitive reverse dependencies, escalating to full suite on config edits and raising EmptyTestSliceError on 0 tests.",
+            "Implement validate_agents_md() detecting stale repo paths and unverified commands."
+          ],
+          drillB: [
+            "Fix InnerLoopGateRunner: catch pytest exit code 5 (0 tests collected), enforce 2-hop transitive test selection, and catch relative from ..infra imports."
+          ],
+          evalCmd: ".\\go.ps1 -Module m14",
+          gate5: "Runs AST lint + transitive test-slice selection across a 60-module synthetic repo in <250ms and verifies exit-code-5 + AGENTS.md drift rejection."
+        },
+        {
+          id: "m15",
+          code: "M15",
+          navLabel: "Distributed State",
+          graphTitle: "MVCC & Migrations",
+          slug: "m15_distributed_state",
+          layer: "L4",
+          title: "Distributed State: MVCC, Skip-Locked & Migrations",
+          shortSub: "CAS · SKIP LOCKED · expand",
+          roi: "90% Cold / 10% Spec-AI",
+          x: 494, y: 494, w: 214, h: 84,
+          prereqs: ["m09"],
+          foundation: "Under Postgres READ COMMITTED, concurrent read-modify-write transactions suffer lost updates and write skew unless guarded by Compare-And-Swap version checks or row locks, and worker queues need SKIP LOCKED to avoid head-of-line blocking. Rolling deploys require 4-phase Expand -> Dual-Write -> Chunked Backfill -> Contract migrations so v1 and v2 nodes coexist safely.",
+          skip: "Cloud vendor parameter-group trivia; master MVCC snapshot anomalies and rolling-deploy invariants.",
+          drillA: [
+            "Implement OptimisticVersionStore (CAS version fencing) and SkipLockedWorkQueue skipping active leases while reclaiming expired leases safely.",
+            "Implement 4-phase ExpandContractMigrator proven under interleaved V1NodeSimulator + V2NodeSimulator traffic, refusing Phase 4 contract while unbackfilled rows or v1 leases remain.",
+            "Kill seeded bugs: non-atomic version check, blocking/duplicate queue claim, premature column contract, and unchunked backfill."
+          ],
+          drillB: [
+            "Remediate DistributedQuotaCoordinator (write-skew tenant quota overrun) and OneShotMigrationPlan (rolling-deploy v1 breakage)."
+          ],
+          evalCmd: ".\\go.ps1 -Module m15",
+          gate5: "Executes interleaved v1 + v2 rolling-deploy traffic across Phases 1-4 plus 12-worker concurrent contention with 0 lost updates and 0 quota overruns."
+        },
+        {
+          id: "m16",
+          code: "M16",
+          navLabel: "Slicing & Diff Audit",
+          graphTitle: "Slicing & Diff Auditing",
+          slug: "m16_slicing_diff_audit",
+          layer: "L4",
+          title: "Task Slicing & Adversarial Diff Auditing",
+          shortSub: "vertical DAGs · PR bug gate",
+          roi: "90% Cold / 10% Spec-AI",
+          x: 724, y: 494, w: 206, h: 84,
+          prereqs: ["m11", "m12", "m14", "m15"],
+          foundation: "High-velocity agent steering depends on decomposing features into small, acyclic, test-backed vertical slices on the way in, and auditing unified diffs on the way out for silent agent regressions: dropped tenant_id filters, stripped timeouts/locks, silent except-swallows, and weakened test assertions ('test tampering').",
+          skip: "Manual formatting/import nitpicks already enforced deterministically by ruff and pyright.",
+          drillA: [
+            "Implement validate_vertical_slice_plan() enforcing acyclic dependencies, per-slice test coverage, caller-before-removal ordering, and file/LOC blast-radius budgets.",
+            "Implement audit_agent_diff() over multi-file unified diffs + AST snippets flagging TENANT_SCOPE_REMOVED, TEST_ORACLE_WEAKENED, GUARD_STRIPPED, and SILENT_EXCEPTION_SWALLOW.",
+            "Kill seeded bugs: missing cycle/untested-slice check, ignoring test-assertion deletion, false positives on comment-only diffs, and missing stripped guards."
+          ],
+          drillB: [
+            "Replace brittle RegexPrGate with a hunk-aware structural diff auditor passing clean refactors while catching multiline tenant-predicate removal and test tampering."
+          ],
+          evalCmd: ".\\go.ps1 -Module m16",
+          gate5: "Scores 100% recall and 100% precision (0 false positives) across a frozen 12-patch adversarial corpus of clean refactors vs poisoned agent diffs."
         }
       ];
 
@@ -1634,7 +1762,7 @@ uv sync
 
         if (!selectedNodeId) {
           titleEl.textContent = "Click any node in the graph to inspect its dependency chain.";
-          sumEl.innerHTML = "All 12 modules share the decoupled <code>taskledger</code> domain so you can run M01&rarr;M12 sequentially or target specific weak spots.";
+          sumEl.innerHTML = "All 16 modules share the decoupled <code>taskledger</code> domain so you can run M01&rarr;M16 sequentially or target specific weak spots.";
           jumpEl.href = "#m01";
           jumpEl.textContent = "Jump to M01 Lab";
           return;
@@ -1780,9 +1908,11 @@ uv sync
 
         document.getElementById("empty-filter-state").classList.toggle("is-visible", visibleCount === 0);
 
-        const ratio = Math.min(1, Math.max(0, totalPassed / 60));
-        document.getElementById("overall-progress-label").textContent = `${totalPassed} / 60 passed`;
+        const totalGates = MODULES.length * GATE_LABELS.length;
+        const ratio = Math.min(1, Math.max(0, totalPassed / totalGates));
+        document.getElementById("overall-progress-label").textContent = `${totalPassed} / ${totalGates} passed`;
         document.getElementById("overall-progress-fill").style.transform = `scaleX(${ratio})`;
+        document.getElementById("overall-progressbar").setAttribute("aria-valuemax", String(totalGates));
         document.getElementById("overall-progressbar").setAttribute("aria-valuenow", String(totalPassed));
       }
 

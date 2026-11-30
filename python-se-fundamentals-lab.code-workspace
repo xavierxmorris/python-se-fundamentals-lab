@@ -41,7 +41,7 @@
         }
       },
       {
-        "label": "Check Full Lab & All 12 Reference Solutions",
+        "label": "Check Full Lab & All 16 Reference Solutions",
         "type": "shell",
         "command": "powershell",
         "args": [

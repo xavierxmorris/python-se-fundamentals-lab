@@ -29,6 +29,10 @@ MODULES: tuple[str, ...] = (
     "m10_packaging_profiling_otel",
     "m11_security_boundaries",
     "m12_debugging_capstone",
+    "m13_wire_contracts",
+    "m14_agent_harnesses",
+    "m15_distributed_state",
+    "m16_slicing_diff_audit",
 )
 
 REQUIRED_LAB_FILES: tuple[str, ...] = (
@@ -130,6 +134,7 @@ def _run_cmd(
     existing_pp = env.get("PYTHONPATH", "")
     env["PYTHONPATH"] = f"{cwd}{os.pathsep}{existing_pp}" if existing_pp else str(cwd)
     env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env["TASKLEDGER_REPO_ROOT"] = str(REPO_ROOT)
     if extra_env:
         env.update(extra_env)
     return subprocess.run(
@@ -451,7 +456,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "module",
-        help="Module id ('m01'..'m12', full module slug, or 'all').",
+        help="Module id ('m01'..'m16', full module slug, or 'all').",
     )
     parser.add_argument(
         "--use-solutions",

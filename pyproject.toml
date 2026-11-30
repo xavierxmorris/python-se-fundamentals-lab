@@ -1,14 +1,16 @@
 [project]
 name = "python-se-fundamentals-lab"
 version = "0.1.0"
-description = "12-module hands-on Python 3.14 & Software Engineering fundamentals lab (TaskLedger spine) with Cold-Turkey Core drills, Spec-First AI Pairing, and 5-Stage Evaluation Gates."
+description = "16-module hands-on Python 3.14 & Software Engineering fundamentals lab (TaskLedger spine) with Cold-Turkey Core drills, Spec-First AI Pairing, and 5-Stage Evaluation Gates."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []
 
 [dependency-groups]
 dev = [
+    "httpx>=0.28",
     "hypothesis>=6.100",
+    "pydantic>=2.10",
     "pyright>=1.1.390",
     "pytest>=8.0",
     "ruff>=0.9",
@@ -45,6 +47,10 @@ executionEnvironments = [
     { root = "labs/m10_packaging_profiling_otel" },
     { root = "labs/m11_security_boundaries" },
     { root = "labs/m12_debugging_capstone" },
+    { root = "labs/m13_wire_contracts" },
+    { root = "labs/m14_agent_harnesses" },
+    { root = "labs/m15_distributed_state" },
+    { root = "labs/m16_slicing_diff_audit" },
     { root = "solutions/m01_object_model" },
     { root = "solutions/m02_collections_complexity" },
     { root = "solutions/m03_domain_invariants" },
@@ -57,4 +63,8 @@ executionEnvironments = [
     { root = "solutions/m10_packaging_profiling_otel" },
     { root = "solutions/m11_security_boundaries" },
     { root = "solutions/m12_debugging_capstone" },
+    { root = "solutions/m13_wire_contracts" },
+    { root = "solutions/m14_agent_harnesses" },
+    { root = "solutions/m15_distributed_state" },
+    { root = "solutions/m16_slicing_diff_audit" },
 ]

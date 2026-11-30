@@ -1,6 +1,6 @@
 """End-to-end repository verifier:
 1) Confirms every untouched starter module in labs/ fails Gate 3 and Gate 4 cleanly (non-vacuous gates).
-2) Confirms all 12 reference solutions in solutions/ pass Gates 1-5 at 100%.
+2) Confirms all 16 reference solutions in solutions/ pass Gates 1-5 at 100% (80/80 gates).
 """
 
 from __future__ import annotations
@@ -39,7 +39,7 @@ def main() -> int:
         return 1
 
     print("\n======================================================================")
-    print("STAGE B: Verifying all 12 reference solutions pass Gates 1-5 (100%)")
+    print("STAGE B: Verifying all 16 reference solutions pass Gates 1-5 (100%)")
     print("======================================================================")
     solution_failures: list[str] = []
     for slug in MODULES:
@@ -56,9 +56,10 @@ def main() -> int:
         )
         return 1
 
+    total_gates = len(MODULES) * 5
     print(
-        "\nALL CHECKS PASSED: 12/12 untouched starters failed non-vacuously and "
-        "12/12 reference solutions passed Gates 1-5!"
+        f"\nALL CHECKS PASSED: {len(MODULES)}/{len(MODULES)} untouched starters failed non-vacuously and "
+        f"{len(MODULES)}/{len(MODULES)} reference solutions passed Gates 1-5 ({total_gates}/{total_gates} gates)!"
     )
     return 0
 
