@@ -10,6 +10,8 @@ Extend this suite with unit and boundary tests covering:
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import pytest
 
 from drill_a_core import TaskSpec, freeze_value
@@ -83,3 +85,68 @@ def test_task_spec_rejects_invalid_identity_fields(
 ) -> None:
     with pytest.raises(error):
         TaskSpec(task_id, tenant, tool_name, {})  # type: ignore[arg-type]
+
+
+def test_task_spec_is_isolated_from_later_caller_mutations() -> None:
+    items = [1, 2]
+    retries = [1]
+    labels = {"a"}
+    payload: dict[str, object] = {"items": items, "meta": {"retries": retries}, "labels": labels}
+    raw_tags = ["urgent"]
+    spec = TaskSpec("t-1", "acme", "search", payload, raw_tags)
+
+    items.append(99)
+    retries.append(99)
+    labels.add("injected")
+    payload["late"] = True
+    raw_tags.append("injected")
+
+    assert spec.to_payload_dict() == {"items": [1, 2], "meta": {"retries": [1]}, "labels": {"a"}}
+    assert spec.tags == ("urgent",)
+
+
+def test_to_payload_dict_returns_a_fresh_deep_copy_on_every_call() -> None:
+    spec = TaskSpec("t-1", "acme", "search", {"items": [1, 2], "meta": {"k": "v"}, "pair": (1, 2)})
+
+    first = spec.to_payload_dict()
+    second = spec.to_payload_dict()
+
+    assert first == second == {"items": [1, 2], "meta": {"k": "v"}, "pair": [1, 2]}
+    assert first is not second
+    assert first["items"] is not second["items"]
+    assert first["meta"] is not second["meta"]
+
+
+def test_to_payload_dict_keeps_set_members_hashable() -> None:
+    spec = TaskSpec("t-1", "acme", "search", {"coords": {(1, 2)}})
+    assert spec.to_payload_dict() == {"coords": {(1, 2)}}
+
+
+@pytest.mark.parametrize(
+    ("tags", "expected"),
+    [
+        (["b", "a", "a"], ("a", "b")),
+        ({"z", "y"}, ("y", "z")),
+        (("solo",), ("solo",)),
+        ((), ()),
+    ],
+)
+def test_task_spec_normalizes_tags_to_sorted_unique_tuple(
+    tags: Iterable[str], expected: tuple[str, ...]
+) -> None:
+    assert TaskSpec("t-1", "acme", "search", {}, tags).tags == expected
+
+
+@pytest.mark.parametrize("tags", ["urgent", b"urgent", [123], ["ok", None], 42])
+def test_task_spec_rejects_invalid_tags(tags: object) -> None:
+    with pytest.raises(TypeError):
+        TaskSpec("t-1", "acme", "search", {}, tags)  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [["not", "a", "mapping"], None, {1: "int-key"}, {"bad": bytearray(b"x")}, {"s": {object()}}],
+)
+def test_task_spec_rejects_invalid_payload(payload: object) -> None:
+    with pytest.raises(TypeError):
+        TaskSpec("t-1", "acme", "search", payload)  # type: ignore[arg-type]
