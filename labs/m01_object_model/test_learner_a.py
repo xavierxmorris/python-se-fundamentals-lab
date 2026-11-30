@@ -13,6 +13,7 @@ from __future__ import annotations
 import copy
 import pickle
 from collections.abc import Callable, Iterable
+from unittest.mock import ANY
 
 import pytest
 
@@ -188,3 +189,49 @@ def _pickle_round_trip(spec: TaskSpec) -> TaskSpec:
 def test_task_spec_survives_copy_and_pickle(duplicate: Callable[[TaskSpec], TaskSpec]) -> None:
     spec = TaskSpec("t-1", "acme", "search", {"items": [1], "s": {(1, 2)}}, ["b", "a"])
     assert _snapshot(duplicate(spec)) == _snapshot(spec)
+
+
+@pytest.mark.parametrize(
+    ("first", "second"),
+    [
+        (
+            ({"z": [1, {"y": 2, "x": 1}], "a": {"k2": "v2", "k1": "v1"}}, ["a"]),
+            ({"a": {"k1": "v1", "k2": "v2"}, "z": [1, {"x": 1, "y": 2}]}, ["a"]),
+        ),
+        (({"x": 1}, ["b", "a", "a"]), ({"x": 1}, ["a", "b"])),
+    ],
+    ids=["payload-key-order", "tag-order-and-duplicates"],
+)
+def test_equal_content_gives_equal_specs_with_equal_hashes(
+    first: tuple[dict[str, object], list[str]], second: tuple[dict[str, object], list[str]]
+) -> None:
+    spec_a = TaskSpec("t-1", "acme", "index", *first)
+    spec_b = TaskSpec("t-1", "acme", "index", *second)
+
+    assert spec_a == spec_b
+    assert hash(spec_a) == hash(spec_b)
+    assert len({spec_a, spec_b}) == 1
+    assert {spec_a: "cached"}[spec_b] == "cached"
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        TaskSpec("t-2", "acme", "index", {"x": [1]}, ["a"]),
+        TaskSpec("t-1", "globex", "index", {"x": [1]}, ["a"]),
+        TaskSpec("t-1", "acme", "search", {"x": [1]}, ["a"]),
+        TaskSpec("t-1", "acme", "index", {"x": [2]}, ["a"]),
+        TaskSpec("t-1", "acme", "index", {"x": [1], "y": None}, ["a"]),
+        TaskSpec("t-1", "acme", "index", {"x": [1]}, ["b"]),
+    ],
+    ids=["task_id", "tenant", "tool_name", "payload-value", "payload-extra-key", "tags"],
+)
+def test_specs_differing_in_any_field_are_not_equal(other: TaskSpec) -> None:
+    assert TaskSpec("t-1", "acme", "index", {"x": [1]}, ["a"]) != other
+
+
+def test_task_spec_equality_defers_to_other_types() -> None:
+    spec = TaskSpec("t-1", "acme", "index", {})
+    assert spec != ("t-1", "acme", "index", {}, ())
+    # Returning NotImplemented (not False) lets the other operand decide, e.g. mock.ANY.
+    assert spec == ANY
