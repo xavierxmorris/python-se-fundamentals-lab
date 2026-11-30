@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import pytest
 
-from drill_a_core import freeze_value
+from drill_a_core import TaskSpec, freeze_value
 
 
 def test_freeze_value_turns_nested_lists_into_tuples() -> None:
@@ -60,3 +60,26 @@ def test_freeze_value_keeps_mappings_distinct_from_sequences_and_sets() -> None:
 def test_freeze_value_rejects_unsupported_values_and_keys(value: object) -> None:
     with pytest.raises(TypeError):
         freeze_value(value)
+
+
+def test_task_spec_exposes_validated_identity_fields() -> None:
+    spec = TaskSpec("t-1", "acme", "search", {})
+    assert (spec.task_id, spec.tenant, spec.tool_name) == ("t-1", "acme", "search")
+
+
+@pytest.mark.parametrize(
+    ("task_id", "tenant", "tool_name", "error"),
+    [
+        (123, "acme", "search", TypeError),
+        ("t-1", None, "search", TypeError),
+        ("t-1", "acme", b"search", TypeError),
+        ("", "acme", "search", ValueError),
+        ("t-1", "   ", "search", ValueError),
+        ("t-1", "acme", "\t\n", ValueError),
+    ],
+)
+def test_task_spec_rejects_invalid_identity_fields(
+    task_id: object, tenant: object, tool_name: object, error: type[Exception]
+) -> None:
+    with pytest.raises(error):
+        TaskSpec(task_id, tenant, tool_name, {})  # type: ignore[arg-type]
