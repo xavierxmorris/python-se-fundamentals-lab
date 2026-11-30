@@ -126,6 +126,7 @@ class TaskSpec:
     _tool_name: str
     _payload_template: dict[str, object]
     _tags: tuple[str, ...]
+    _frozen_payload: Hashable
 
     def __init__(
         self,
@@ -147,6 +148,19 @@ class TaskSpec:
         object.__setattr__(self, "_tool_name", valid_tool_name)
         object.__setattr__(self, "_payload_template", payload_copy)
         object.__setattr__(self, "_tags", normalized_tags)
+        object.__setattr__(self, "_frozen_payload", freeze_value(payload_copy))
+
+    def _value_key(self) -> tuple[object, ...]:
+        # One key drives both __eq__ and __hash__, so equal specs always hash equally.
+        return (self._task_id, self._tenant, self._tool_name, self._frozen_payload, self._tags)
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, TaskSpec):
+            return NotImplemented
+        return self._value_key() == other._value_key()
+
+    def __hash__(self) -> int:
+        return hash(self._value_key())
 
     def __setattr__(self, name: str, value: object) -> None:
         raise AttributeError(f"TaskSpec is immutable; cannot set {name!r}")
