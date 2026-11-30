@@ -69,10 +69,22 @@ def freeze_value(value: object) -> Hashable:
     raise TypeError(f"Unsupported value type for freeze_value: {type(value).__name__}")
 
 
+def _validate_non_blank_str(name: str, value: object) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"{name} must be a str, got {type(value).__name__}")
+    if not value.strip():
+        raise ValueError(f"{name} must not be empty or whitespace")
+    return value
+
+
 class TaskSpec:
     """Immutable, hashable, aliasing-safe specification for a TaskLedger job."""
 
     __slots__ = ("_frozen_payload", "_payload_template", "_tags", "_task_id", "_tenant", "_tool_name")
+
+    _task_id: str
+    _tenant: str
+    _tool_name: str
 
     def __init__(
         self,
@@ -82,19 +94,25 @@ class TaskSpec:
         payload: Mapping[str, object],
         tags: Iterable[str] = (),
     ) -> None:
-        raise NotImplementedError("Implement TaskSpec.__init__ in drill_a_core.py")
+        valid_task_id = _validate_non_blank_str("task_id", task_id)
+        valid_tenant = _validate_non_blank_str("tenant", tenant)
+        valid_tool_name = _validate_non_blank_str("tool_name", tool_name)
+
+        self._task_id = valid_task_id
+        self._tenant = valid_tenant
+        self._tool_name = valid_tool_name
 
     @property
     def task_id(self) -> str:
-        raise NotImplementedError("Implement TaskSpec.task_id")
+        return self._task_id
 
     @property
     def tenant(self) -> str:
-        raise NotImplementedError("Implement TaskSpec.tenant")
+        return self._tenant
 
     @property
     def tool_name(self) -> str:
-        raise NotImplementedError("Implement TaskSpec.tool_name")
+        return self._tool_name
 
     @property
     def tags(self) -> tuple[str, ...]:
