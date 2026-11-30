@@ -13,8 +13,6 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from types import MappingProxyType
 
-_SHARED_DEFAULT_METADATA: dict[str, str] = {}
-
 
 @dataclass(slots=True, frozen=True)
 class RunContext:
@@ -46,32 +44,24 @@ class RunContextBatcher:
         retries: Sequence[int],
         metadata: Mapping[str, str] | None = None,
     ) -> RunContext:
-        # AI BUG 1: falls back to a shared module-level dict and mutates it!
-        active_meta = _SHARED_DEFAULT_METADATA if metadata is None else dict(metadata)
-        active_meta.setdefault("wave_id", self._wave_id)
-        active_meta["last_task_id"] = task_id
+        fresh_meta: dict[str, str] = {} if metadata is None else dict(metadata)
+        fresh_meta.setdefault("wave_id", self._wave_id)
+        fresh_meta["last_task_id"] = task_id
 
-        # AI BUG 2: mutates caller's list in place if `retries` happens to be a list!
-        if isinstance(retries, list):
-            retries.append(len(retries) + 1)
-            attempts = tuple(retries)
-        else:
-            attempts = (*retries, len(retries) + 1)
+        attempts = (*retries, len(retries) + 1)
 
-        # AI BUG 3a: stores mutable dict directly instead of read-only MappingProxyType
         ctx = RunContext(
             task_id=task_id,
             tenant=tenant,
             attempt_history=attempts,
-            metadata=active_meta,
+            # MappingProxyType is a read-only view, not a copy: wrap only our private dict.
+            metadata=MappingProxyType(fresh_meta),
         )
         self._contexts.append(ctx)
         return ctx
 
     def for_tenant(self, tenant: str) -> list[RunContext]:
-        # AI BUG 3b: uses `is` identity instead of `==` value equality!
-        return [ctx for ctx in self._contexts if ctx.tenant is tenant]
+        return [ctx for ctx in self._contexts if ctx.tenant == tenant]
 
     def snapshot_all(self) -> tuple[RunContext, ...]:
-        _ = MappingProxyType  # Hint: read-only mapping wrapper available in `types`
         return tuple(self._contexts)
