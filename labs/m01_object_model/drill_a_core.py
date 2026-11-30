@@ -27,11 +27,46 @@ Behavioral Contract
 from __future__ import annotations
 
 from collections.abc import Hashable, Iterable, Mapping
+from dataclasses import dataclass
+from typing import TypeIs
+
+
+@dataclass(slots=True, frozen=True)
+class _FrozenMapping:
+    """Hashable, order-independent canonical mapping representation."""
+
+    entries: tuple[tuple[str, Hashable], ...]
+
+
+def _is_list_or_tuple(value: object) -> TypeIs[list[object] | tuple[object, ...]]:
+    return isinstance(value, (list, tuple))
+
+
+def _is_set_or_frozenset(value: object) -> TypeIs[set[object] | frozenset[object]]:
+    return isinstance(value, (set, frozenset))
+
+
+def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
+    return isinstance(value, Mapping)
 
 
 def freeze_value(value: object) -> Hashable:
     """Recursively convert nested containers into an immutable, hashable value."""
-    raise NotImplementedError("Implement freeze_value in drill_a_core.py")
+    if value is None or isinstance(value, (bool, int, float, str, bytes)):
+        return value
+    if _is_list_or_tuple(value):
+        return tuple(freeze_value(item) for item in value)
+    if _is_set_or_frozenset(value):
+        return frozenset(freeze_value(item) for item in value)
+    if _is_mapping(value):
+        pairs: list[tuple[str, Hashable]] = []
+        for key, item in value.items():
+            if not isinstance(key, str):
+                raise TypeError(f"mapping keys must be str, got {type(key).__name__}")
+            pairs.append((key, freeze_value(item)))
+        pairs.sort(key=lambda pair: pair[0])
+        return _FrozenMapping(tuple(pairs))
+    raise TypeError(f"Unsupported value type for freeze_value: {type(value).__name__}")
 
 
 class TaskSpec:
