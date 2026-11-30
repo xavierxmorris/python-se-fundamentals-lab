@@ -10,7 +10,9 @@ Extend this suite with unit and boundary tests covering:
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+import copy
+import pickle
+from collections.abc import Callable, Iterable
 
 import pytest
 
@@ -150,3 +152,39 @@ def test_task_spec_rejects_invalid_tags(tags: object) -> None:
 def test_task_spec_rejects_invalid_payload(payload: object) -> None:
     with pytest.raises(TypeError):
         TaskSpec("t-1", "acme", "search", payload)  # type: ignore[arg-type]
+
+
+def _snapshot(spec: TaskSpec) -> tuple[object, ...]:
+    return (spec.task_id, spec.tenant, spec.tool_name, spec.to_payload_dict(), spec.tags)
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["tenant", "extra", "_task_id", "_tenant", "_tool_name", "_payload_template", "_tags"],
+)
+def test_task_spec_rejects_setting_and_deleting_any_attribute(name: str) -> None:
+    spec = TaskSpec("t-1", "acme", "search", {"items": [1]}, ["a"])
+    before = _snapshot(spec)
+
+    with pytest.raises(AttributeError):
+        setattr(spec, name, "evil")
+    with pytest.raises(AttributeError):
+        delattr(spec, name)
+
+    assert _snapshot(spec) == before
+    assert not hasattr(spec, "__dict__")
+
+
+def _pickle_round_trip(spec: TaskSpec) -> TaskSpec:
+    restored: TaskSpec = pickle.loads(pickle.dumps(spec))
+    return restored
+
+
+@pytest.mark.parametrize(
+    "duplicate",
+    [copy.copy, copy.deepcopy, _pickle_round_trip],
+    ids=["copy", "deepcopy", "pickle"],
+)
+def test_task_spec_survives_copy_and_pickle(duplicate: Callable[[TaskSpec], TaskSpec]) -> None:
+    spec = TaskSpec("t-1", "acme", "search", {"items": [1], "s": {(1, 2)}}, ["b", "a"])
+    assert _snapshot(duplicate(spec)) == _snapshot(spec)

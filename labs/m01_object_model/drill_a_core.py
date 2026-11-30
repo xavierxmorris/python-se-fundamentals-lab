@@ -141,11 +141,23 @@ class TaskSpec:
         payload_copy = _deep_clone_mapping(payload)
         normalized_tags = _normalize_tags(tags)
 
-        self._task_id = valid_task_id
-        self._tenant = valid_tenant
-        self._tool_name = valid_tool_name
-        self._payload_template = payload_copy
-        self._tags = normalized_tags
+        # __setattr__ is blocked below, so the constructor writes slots via object's own setter.
+        object.__setattr__(self, "_task_id", valid_task_id)
+        object.__setattr__(self, "_tenant", valid_tenant)
+        object.__setattr__(self, "_tool_name", valid_tool_name)
+        object.__setattr__(self, "_payload_template", payload_copy)
+        object.__setattr__(self, "_tags", normalized_tags)
+
+    def __setattr__(self, name: str, value: object) -> None:
+        raise AttributeError(f"TaskSpec is immutable; cannot set {name!r}")
+
+    def __delattr__(self, name: str) -> None:
+        raise AttributeError(f"TaskSpec is immutable; cannot delete {name!r}")
+
+    def __reduce__(self) -> tuple[type[TaskSpec], tuple[object, ...]]:
+        # copy/deepcopy/pickle would otherwise restore slots via the blocked __setattr__.
+        fields = (self._task_id, self._tenant, self._tool_name, self.to_payload_dict(), self._tags)
+        return (type(self), fields)
 
     @property
     def task_id(self) -> str:
