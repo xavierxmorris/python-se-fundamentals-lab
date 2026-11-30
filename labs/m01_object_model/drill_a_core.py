@@ -50,6 +50,10 @@ def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
     return isinstance(value, Mapping)
 
 
+def _is_iterable(value: object) -> TypeIs[Iterable[object]]:
+    return isinstance(value, Iterable)
+
+
 def freeze_value(value: object) -> Hashable:
     """Recursively convert nested containers into an immutable, hashable value."""
     if value is None or isinstance(value, (bool, int, float, str, bytes)):
@@ -77,6 +81,41 @@ def _validate_non_blank_str(name: str, value: object) -> str:
     return value
 
 
+def _normalize_tags(tags: object) -> tuple[str, ...]:
+    if isinstance(tags, (str, bytes)) or not _is_iterable(tags):
+        raise TypeError("tags must be an iterable of str, not a bare str/bytes")
+    unique: set[str] = set()
+    for tag in tags:
+        if not isinstance(tag, str):
+            raise TypeError(f"every tag must be a str, got {type(tag).__name__}")
+        unique.add(tag)
+    return tuple(sorted(unique))
+
+
+def _deep_clone_mapping(mapping: object) -> dict[str, object]:
+    if not _is_mapping(mapping):
+        raise TypeError(f"payload must be a Mapping, got {type(mapping).__name__}")
+    clone: dict[str, object] = {}
+    for key, item in mapping.items():
+        if not isinstance(key, str):
+            raise TypeError(f"mapping keys must be str, got {type(key).__name__}")
+        clone[key] = _deep_clone_value(item)
+    return clone
+
+
+def _deep_clone_value(value: object) -> object:
+    if value is None or isinstance(value, (bool, int, float, str, bytes)):
+        return value
+    if _is_list_or_tuple(value):
+        return [_deep_clone_value(item) for item in value]
+    if _is_set_or_frozenset(value):
+        # Set members must stay hashable, so copy each one as its frozen form.
+        return {freeze_value(item) for item in value}
+    if _is_mapping(value):
+        return _deep_clone_mapping(value)
+    raise TypeError(f"Unsupported payload value type: {type(value).__name__}")
+
+
 class TaskSpec:
     """Immutable, hashable, aliasing-safe specification for a TaskLedger job."""
 
@@ -85,6 +124,8 @@ class TaskSpec:
     _task_id: str
     _tenant: str
     _tool_name: str
+    _payload_template: dict[str, object]
+    _tags: tuple[str, ...]
 
     def __init__(
         self,
@@ -97,10 +138,14 @@ class TaskSpec:
         valid_task_id = _validate_non_blank_str("task_id", task_id)
         valid_tenant = _validate_non_blank_str("tenant", tenant)
         valid_tool_name = _validate_non_blank_str("tool_name", tool_name)
+        payload_copy = _deep_clone_mapping(payload)
+        normalized_tags = _normalize_tags(tags)
 
         self._task_id = valid_task_id
         self._tenant = valid_tenant
         self._tool_name = valid_tool_name
+        self._payload_template = payload_copy
+        self._tags = normalized_tags
 
     @property
     def task_id(self) -> str:
@@ -116,11 +161,11 @@ class TaskSpec:
 
     @property
     def tags(self) -> tuple[str, ...]:
-        raise NotImplementedError("Implement TaskSpec.tags")
+        return self._tags
 
     def to_payload_dict(self) -> dict[str, object]:
         """Return a fresh deep mutable dictionary copy of the payload."""
-        raise NotImplementedError("Implement TaskSpec.to_payload_dict")
+        return _deep_clone_mapping(self._payload_template)
 
 
 def clone_with_overrides(
